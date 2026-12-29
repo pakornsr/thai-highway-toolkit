@@ -19,7 +19,8 @@
 | `rmms-planning-guide` | แนวทางจัดทำ ตรวจสอบ และติดตามแผนงานบำรุงปกติในระบบ RMMS2 |
 | `underpass-cad-guide` | ขั้นตอนสำรวจ GIS/Street View และจัดทำแบบแนวคิดทางลอดกลับรถ (DXF/DWG ภาษาไทย) |
 
-### 2. เครื่องมือ CLI อื่นๆ (`tools/` และ `scripts/`)
+### 2. เครื่องมือ CLI และเว็บแอป (`tools/` และ `scripts/`)
+- **`tools/economic-pulse/`**: **Economic Pulse & Supply Chain Shadow Tracker** — ระบบดึงข้อมูลเปิดกรมทางหลวง (`data.go.th`, `opendata.doh.go.th`, `bhs.doh.go.th`, `highwayweigh.go.th`, ฟีดสด Longdo/iTIC/กทพ./ท่าเรือแหลมฉบัง/ด่านชายแดน) + ETL ปรับมาตรฐานสายทาง/หลัก กม. (LRS) ลง DuckDB + FastAPI + Next.js Dashboard วิเคราะห์ปริมาณรถบรรทุกหนักและความผิดปกติของโครงข่ายทางหลวงทั่วประเทศ (ดูรายละเอียดใน [`tools/economic-pulse/README.md`](tools/economic-pulse/README.md))
 - **`tools/roadnet-client/roadnet_client.py`**: ไคลเอนต์อ่านข้อมูลสภาพทาง (AADT, %HV, IRI, Rutting, MPD, ช่องจราจร, อุบัติเหตุ) แบบ read-only จาก Roadnet3 รองรับทุกรหัสแขวง (`--district <รหัส>`) ไม่เก็บรหัสผ่านในไฟล์
 - **`scripts/audit_skills.py`**: ตรวจสุขภาพสกิล Python syntax และ export แพ็กสกิลแบบพกพา (`.zip`)
 - **`assets/fonts/thai_uni.shx`**: ฟอนต์เวกเตอร์ภาษาไทยมาตรฐานงาน CAD
@@ -52,7 +53,15 @@ python3 .agents/skills/material-haul-distance/scripts/haul.py \
   --sources .agents/skills/material-haul-distance/assets/sources.example.json \
   --lat 14.9799 --lon 102.0978 --out outputs/haul
 
-# 5. ทดสอบสคริปต์ทั้งหมดแบบ Offline
+# 5. รัน Economic Pulse & Supply Chain Shadow Tracker (DOH Data Pipeline + Dashboard)
+cd tools/economic-pulse
+python3 -m pip install -r backend/requirements.txt
+python3 backend/run_scrapers.py --dry-run
+python3 -m pytest backend/tests -v
+# เปิด Backend API (port 8000) และ Next.js Dashboard (port 3000) ดูรายละเอียดใน tools/economic-pulse/README.md
+cd ../..
+
+# 6. ทดสอบสคริปต์ทั้งหมดแบบ Offline
 python3 scripts/audit_skills.py
 python3 .agents/skills/tpso-material-prices/scripts/cgd_lookup.py --offline-test
 python3 .agents/skills/doh-cross-section-baseline/scripts/build_cs_baseline.py --offline-test

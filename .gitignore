@@ -2,8 +2,16 @@
 outputs/
 out/
 data/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp
 .env
 .env.*
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
 
 # Python
 __pycache__/
